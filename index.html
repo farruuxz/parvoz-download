@@ -171,22 +171,23 @@ let lang=store.get()||(/^uz/i.test(navigator.language)?"uz":"ru"),release=null;
 const T=(ru,uz)=>lang=="uz"?uz:ru;
 const ua=navigator.userAgent,phone=/Android|iPhone|iPad/i.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),os=phone?"":/Windows/.test(ua)?"win":/Mac/.test(ua)?"mac":/Linux|X11/.test(ua)?"lin":"";
 let file={win:"PARVOZ-Windows.exe",mac:"PARVOZ-Mac-Apple.dmg",lin:"PARVOZ-Linux.AppImage"}[os];
-const soon=()=>release===false||(release&&!release.assets.length),has=f=>!soon()&&(!release||release.assets.some(a=>a.name==f));
+const soon=()=>release===false,has=f=>!soon()&&(!release||f in release.files);
 function links(){
  $$("[data-f]").forEach(a=>{const ok=has(a.dataset.f),p=a.querySelector(".pill");a.href=BASE+a.dataset.f;ok?a.removeAttribute("aria-disabled"):a.setAttribute("aria-disabled","true");p.textContent=ok?T("Скачать","Yuklash"):T("Скоро","Tez orada")});
  const g=$("#get"),name={win:"Windows",mac:"Mac",lin:"Linux"}[os],ok=file&&has(file);
  if(phone){g.textContent=T("Скопировать ссылку","Havolani nusxalash");g.href="#";$("#under").textContent=T("PARVOZ работает на компьютере. Открой эту страницу там.","PARVOZ kompyuterda ishlaydi. Bu sahifani oʻsha yerda och.")}
  else{g.href=ok?BASE+file:"#files";g.textContent=!name?T("Скачать","Yuklab olish"):ok?T("Скачать для ","Yuklab olish: ")+name:T("Скоро для ","Tez orada: ")+name;ok||!name?g.removeAttribute("aria-disabled"):g.setAttribute("aria-disabled","true");
   $("#under").innerHTML=(os=="mac"?T("Для чипа Apple. ","Apple chipi uchun. "):"")+`<a href="#files">${T("Другие компьютеры","Boshqa kompyuterlar")}</a>`}
- const a=release&&release.assets.find(a=>a.name==(file||"PARVOZ-Windows.exe"));
- $("#ver").textContent=soon()?T("Первая версия выйдет совсем скоро.","Birinchi versiya tez orada chiqadi."):a?T(`Версия ${release.tag_name.slice(1)}, около ${Math.round(a.size/1e6)} МБ.`,`${release.tag_name.slice(1)} versiya, taxminan ${Math.round(a.size/1e6)} MB.`):T("Выбери свой компьютер.","Kompyuteringni tanla.")}
+ const a=release&&release.files[file||"PARVOZ-Windows.exe"];
+ $("#ver").textContent=soon()?T("Первая версия выйдет совсем скоро.","Birinchi versiya tez orada chiqadi."):a?T(`Версия ${release.version}, около ${Math.round(a.size/1e6)} МБ.`,`${release.version} versiya, taxminan ${Math.round(a.size/1e6)} MB.`):T("Выбери свой компьютер.","Kompyuteringni tanla.")}
 function say(l){lang=l;store.set(l);document.documentElement.lang=l;$$("[data-uz]").forEach(e=>e.innerHTML=l=="uz"?e.dataset.uz:e.ru);$$("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==l));links();chips()}
 $$("[data-l]").forEach(b=>b.onclick=()=>say(b.dataset.l));
 const tab=t=>{$$("[data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==t));$$("[data-p]").forEach(p=>p.hidden=p.dataset.p!=t)};
 $$("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(os||"win");
 $$("[data-f]").forEach(a=>a.addEventListener("click",()=>{tab(a.dataset.os);setTimeout(()=>$("#install").scrollIntoView(),600)}));
 $("#get").addEventListener("click",e=>{if(phone){e.preventDefault();const done=()=>e.target.textContent=T("Ссылка скопирована","Nusxalandi"),url=location.href.split("#")[0];navigator.clipboard?navigator.clipboard.writeText(url).then(done,()=>prompt("",url)):prompt("",url)}else if(file&&has(file)){tab(os);setTimeout(()=>$("#install").scrollIntoView(),600)}});
-fetch("https://api.github.com/repos/farruuxz/parvoz-download/releases?per_page=10").then(r=>r.ok?r.json():null).then(l=>{release=l&&(l.find(r=>!r.draft&&!r.prerelease)||false);links()}).catch(()=>{});
+const ask=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject());
+ask("latest.json").then(r=>r.version?r:ask("https://raw.githubusercontent.com/farruuxz/parvoz-download/main/latest.json").catch(()=>r)).then(r=>{release=r.version?r:false;links()}).catch(()=>{});
 navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then(v=>{if(os=="mac"&&v.architecture=="x86"){file="PARVOZ-Mac-Intel.dmg";links()}}).catch(()=>{});
 
 /* живой остров: те же состояния, что в программе */

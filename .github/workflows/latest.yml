@@ -1,0 +1,29 @@
+# После публикации выпуска записывает номер версии и контрольные суммы в latest.json: его читают сайт и программа.
+name: latest
+on:
+  release: {types: [published, edited]}
+  workflow_dispatch:
+permissions: {contents: write, pages: write}
+concurrency: {group: latest}
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > /tmp/r.json
+          python3 - <<'P'
+          import json, re
+          r = json.load(open("/tmp/r.json"))
+          files = {a["name"]: {"size": a["size"], "sha256": a["digest"].removeprefix("sha256:")} for a in r["assets"] if re.fullmatch(r"PARVOZ-[\w-]+\.(exe|dmg|AppImage)", a["name"]) and a["state"] == "uploaded"}
+          assert files, "в выпуске нет файлов PARVOZ"
+          assert re.fullmatch(r"v\d+\.\d+\.\d+", r["tag_name"]), "тег должен быть вида v1.2.3"
+          json.dump({"version": r["tag_name"][1:], "files": files}, open("latest.json", "w"), indent=1)
+          P
+          git add latest.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Версия $(python3 -c 'import json;print(json.load(open("latest.json"))["version"])')"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
