@@ -186,7 +186,7 @@ const tab=t=>{$$("[data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset
 $$("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(os||"win");
 $$("[data-f]").forEach(a=>a.addEventListener("click",()=>{tab(a.dataset.os);setTimeout(()=>$("#install").scrollIntoView(),600)}));
 $("#get").addEventListener("click",e=>{if(phone){e.preventDefault();const done=()=>e.target.textContent=T("Ссылка скопирована","Nusxalandi"),url=location.href.split("#")[0];navigator.clipboard?navigator.clipboard.writeText(url).then(done,()=>prompt("",url)):prompt("",url)}else if(file&&has(file)){tab(os);setTimeout(()=>$("#install").scrollIntoView(),600)}});
-fetch("https://api.github.com/repos/farruuxz/parvoz-download/releases/latest").then(r=>r.ok?r.json():r.status==404?false:null).then(r=>{release=r;links()}).catch(()=>{});
+fetch("https://api.github.com/repos/farruuxz/parvoz-download/releases?per_page=10").then(r=>r.ok?r.json():null).then(l=>{release=l&&(l.find(r=>!r.draft&&!r.prerelease)||false);links()}).catch(()=>{});
 navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then(v=>{if(os=="mac"&&v.architecture=="x86"){file="PARVOZ-Mac-Intel.dmg";links()}}).catch(()=>{});
 
 /* живой остров: те же состояния, что в программе */
