@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PARVOZ. Скажи, и компьютер сделает</title>
+<meta name="description" content="Голосовой помощник для Windows, Mac и Linux. Видит экран, нажимает и печатает за тебя. Работает с твоим Claude или ключом API.">
+<meta property="og:title" content="PARVOZ. Скажи, и компьютер сделает"><meta property="og:description" content="Голосовой помощник для Windows, Mac и Linux.">
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="f/inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(f/inter-Regular.woff2);font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(f/inter-SemiBold.woff2);font-display:swap}
+*{box-sizing:border-box;margin:0}
+:root{--ink:#0B0B0D;--sub:#5A5A63;--line:#DFE1E8;--soft:#F3F5FA;--blue:#006AE6;--ease:cubic-bezier(.32,1.28,.5,1)}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+h1,h2,h3,b,strong{font-weight:600}h1,h2{letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
+a{color:var(--blue);text-underline-offset:3px}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #7DB6FF;outline-offset:3px;border-radius:8px}
+.in{width:min(1080px,100% - 40px);margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+header .in{display:flex;align-items:center;gap:22px;height:56px}
+header a{color:var(--ink);text-decoration:none;font-size:15px}header a:hover{color:var(--blue)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;margin-right:auto;font-size:16px!important}.brand img{width:26px;height:26px}
+.lang{display:flex;font-size:14px}.lang button{padding:8px 7px;color:var(--sub)}.lang [aria-pressed=true]{color:var(--ink);font-weight:600}
+
+.hero{padding:clamp(40px,5.5vw,68px) 0 0;text-align:center}
+h1{font-size:clamp(38px,7.4vw,84px)}
+.hero p.say{font-size:clamp(18px,2.1vw,22px);color:var(--sub);max-width:36ch;margin:20px auto 30px;text-wrap:balance}
+.get{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:27px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;transition:background .2s}
+.get:hover{background:#0058C0}.get[aria-disabled=true]{background:#C9CCD6;color:#33343B;pointer-events:none}
+.under{margin-top:14px;font-size:15px;color:var(--sub)}
+
+/* экран, на котором живёт остров */
+.stage{position:relative;margin-top:clamp(40px,6vw,68px);height:clamp(420px,52vw,600px);border-radius:32px;overflow:hidden;background:linear-gradient(165deg,#DEE8FF,#BFCDF8);text-align:left}
+.stage>svg.wave{position:absolute;inset:0;width:100%;height:100%}
+.isle{position:absolute;z-index:3;top:18px;left:50%;transform:translateX(-50%);width:112px;height:36px;border-radius:34px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;letter-spacing:-.01em;max-width:calc(100% - 24px);
+ background:rgba(255,255,255,.66);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);
+ box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 10px 36px rgba(20,24,60,.2),0 1px 3px rgba(20,24,60,.14);transition:width .5s var(--ease),height .5s var(--ease),background .3s,color .3s}
+.black .isle{background:#000;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.isle .row{display:flex;align-items:center;gap:12px;width:100%;padding:0 22px}.isle .row>span:first-of-type{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.isle .mid{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.bars{display:flex;align-items:center;gap:3px;height:28px;flex:none}.bars i{width:3px;border-radius:2px;background:#0A84FF;animation:b .7s ease-in-out infinite alternate}
+@keyframes b{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.ring{width:24px;height:24px;flex:none;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:3;stroke:currentColor;opacity:.18}.ring circle+circle{stroke:#0A84FF;opacity:1;stroke-linecap:round;stroke-dasharray:63;transition:stroke-dashoffset .8s}
+.ok{width:24px;height:24px}
+.win{position:absolute;left:50%;top:96px;width:min(760px,88%);bottom:-24px;transform:translateX(-50%);border-radius:18px 18px 0 0;background:#fff;box-shadow:0 24px 70px rgba(30,40,110,.26);overflow:hidden;transition:transform .6s var(--ease),opacity .3s}
+.win.off{transform:translate(-50%,60px);opacity:0}
+.bar{display:flex;align-items:center;gap:12px;height:50px;padding:0 16px;border-bottom:1px solid var(--line);font-size:14px}
+.bar u{display:block;width:11px;height:11px;border-radius:50%;background:#D5D8E2}.bar div{flex:1;background:var(--soft);border-radius:10px;padding:5px 14px;color:var(--sub);white-space:nowrap;overflow:hidden}
+.body{padding:22px;font-size:15px}
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.vids span{display:block;aspect-ratio:16/10;border-radius:12px;background:linear-gradient(130deg,var(--a),var(--b));margin-bottom:8px}.vids p{height:9px;border-radius:5px;background:#E4E7EF}.vids p+p{width:60%;margin-top:7px}
+.playing{position:absolute;inset:50px 0 0;background:linear-gradient(150deg,#3A3F7A,#8F5B9B 55%,#E29A86);display:grid;place-items:center;opacity:0;transition:opacity .4s}.playing.on{opacity:1}.playing svg{width:72px}
+.paper{max-width:440px;margin:6px auto;min-height:170px}.paper h4{font-size:20px;margin-bottom:10px;font-weight:600}
+.chat{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:auto}.chat span{align-self:flex-start;background:var(--soft);padding:9px 15px;border-radius:18px;max-width:85%}.chat .me{align-self:flex-end;background:#D9E8FF}.chat span:empty{display:none}
+.aim{position:absolute;z-index:2;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid #0A84FF;box-shadow:0 0 0 2px #fff,0 0 0 9px rgba(10,132,255,.22);background:rgba(10,132,255,.12);opacity:0;left:50%;top:40px;transition:left .5s var(--ease),top .5s var(--ease),opacity .2s}
+.tries{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.tries button{padding:11px 18px;border-radius:22px;background:var(--soft);font-size:15px;transition:background .2s}.tries button:hover{background:#E6EAF4}.tries [aria-pressed=true]{background:var(--ink);color:#fff}
+.tries hr{border:0;width:1px;background:var(--line);margin:4px 6px}
+
+section{padding:clamp(72px,11vw,140px) 0 0}
+h2{font-size:clamp(32px,5vw,56px);max-width:18ch}
+.lead{color:var(--sub);font-size:clamp(17px,1.8vw,20px);max-width:52ch;margin-top:16px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);column-gap:64px;margin-top:44px}
+.facts div{padding:24px 0;border-top:1px solid var(--line)}.facts h3{font-size:21px;letter-spacing:-.015em}.facts p{color:var(--sub);margin-top:5px;max-width:44ch}
+.brain{display:grid;grid-template-columns:5fr 6fr;gap:56px;align-items:center}.brain img{width:100%;height:auto;border-radius:18px;box-shadow:0 20px 60px rgba(30,40,110,.18);display:block}
+.brain dl{margin-top:28px}.brain dt{font-weight:600;font-size:18px;margin-top:18px}.brain dd{margin:3px 0 0;color:var(--sub)}
+.files{margin-top:36px;border-top:1px solid var(--line)}
+.files a{display:flex;align-items:center;gap:18px;padding:22px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.files a:hover b{color:var(--blue)}.files b{font-size:21px;letter-spacing:-.015em}.files p{color:var(--sub);font-size:15px}.files div{flex:1}
+.files .pill{background:var(--soft);color:var(--blue);font-weight:600;border-radius:20px;padding:9px 18px;font-size:15px;white-space:nowrap}.files a:hover .pill{background:#DFEBFD}
+.files a[aria-disabled=true]{pointer-events:none}.files a[aria-disabled=true] .pill{color:var(--sub)}
+.tabs{display:inline-flex;background:var(--soft);border-radius:24px;padding:4px;margin-top:30px}.tabs button{padding:10px 22px;border-radius:20px;font-size:16px}.tabs [aria-selected=true]{background:#fff;font-weight:600;box-shadow:0 1px 5px rgba(20,24,60,.16)}
+ol{list-style:none;padding:0;counter-reset:n;margin-top:26px;max-width:720px}ol li{counter-increment:n;position:relative;padding:18px 0 18px 54px;border-bottom:1px solid var(--line)}ol li:before{content:counter(n);position:absolute;left:0;top:17px;font-weight:600;font-size:22px;color:var(--blue)}ol p{color:var(--sub);font-size:16px}
+details{border-bottom:1px solid var(--line);max-width:760px}details:first-of-type{border-top:1px solid var(--line);margin-top:34px}summary{padding:20px 34px 20px 0;font-weight:600;font-size:18px;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary:after{content:"";position:absolute;right:6px;top:25px;width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}[open]>summary:after{transform:translateY(4px) rotate(225deg)}details p{padding:0 34px 22px 0;color:var(--sub);max-width:64ch}
+kbd{font:600 .9em Inter;background:var(--soft);border:1px solid #CFD1DA;border-bottom-width:2px;border-radius:7px;padding:1px 8px}
+footer{margin-top:clamp(80px,11vw,140px);background:var(--soft);color:var(--sub);font-size:14px;padding:30px 0 40px}footer p{max-width:80ch}footer p+p{margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:760px){header .wide{display:none}.facts,.brain{grid-template-columns:1fr}.brain{gap:36px}.stage{border-radius:24px;height:440px}.vids{grid-template-columns:repeat(2,1fr)}.tries hr{display:none}.tabs{display:flex}.tabs button{flex:1;padding:10px 6px}.files .pill{padding:8px 14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.bars i{animation-duration:2s}}
+</style></head><body>
+<header><div class="in"><a class="brand" href="#top"><img src="img/icon.png" alt="">PARVOZ</a>
+<nav style="display:contents"><a class="wide" href="#what" data-uz="Nima qiladi">Что умеет</a><a class="wide" href="#install" data-uz="Oʻrnatish">Установка</a></nav>
+<a href="#files" data-uz="Yuklash">Скачать</a>
+<div class="lang" role="group" aria-label="Язык / Til"><button data-l="ru">Рус</button><button data-l="uz">Oʻzb</button></div></div></header>
+<main id="top">
+<div class="hero in">
+ <h1 data-uz="Ayt.<br>Kompyuter bajaradi.">Скажи.<br>Компьютер сделает.</h1>
+ <p class="say" data-uz="PARVOZ ekranni koʻradi, bosadi va sen uchun yozadi. Ctrl ni ikki marta bosib gapir.">PARVOZ видит экран, нажимает и печатает за тебя. Нажми Ctrl два раза и говори.</p>
+ <a class="get" id="get" href="#files" data-uz="Yuklab olish">Скачать</a>
+ <p class="under" id="under"></p>
+ <div class="stage" id="stage" aria-hidden="true">
+  <svg class="wave" viewBox="0 0 1080 600" preserveAspectRatio="none"><path d="M0 300C200 250 360 430 580 380S930 220 1080 320V600H0z" fill="#D5B4E3"/><path d="M0 450c210-70 400 70 640 40s300-100 440-60v170H0z" fill="#F8C7B9"/></svg>
+  <div class="isle" id="isle"></div><div class="aim" id="aim"></div><div class="win off" id="win"></div>
+ </div>
+ <div class="tries" id="tries"></div>
+</div>
+
+<section id="what" class="in">
+ <h2 data-uz="Oʻzi koʻradi va oxirigacha bajaradi">Сам смотрит и доводит до конца</h2>
+ <p class="lead" data-uz="Oddiy gap bilan ayt. Har qadamdan keyin u ekranni tekshiradi va davom etadi.">Говори обычными словами. После каждого шага он проверяет экран и продолжает.</p>
+ <div class="facts">
+  <div><h3 data-uz="Oʻz dasturlaringda ishlaydi">Работает в твоих программах</h3><p data-uz="Telegram, Word, brauzer, fayllar. Odam kabi sichqoncha va klaviatura bilan.">Telegram, Word, браузер, файлы. Мышью и клавиатурой, как человек.</p></div>
+  <div><h3 data-uz="Soʻzlaring darhol koʻrinadi">Слова видно сразу</h3><p data-uz="Gapirayotganingda ekran tepasida yozilib boradi, seni toʻgʻri tushunganini koʻrasan.">Пока говоришь, они появляются сверху экрана, и видно, правильно ли он понял.</p></div>
+  <div><h3 data-uz="Sichqonchani olsang, kutadi">Взял мышь, он ждёт</h3><p data-uz="Qoʻyib yuborsang, davom etadi. Toʻxtatish: Esc ikki marta.">Отпустишь, и он продолжит. Остановить совсем: Esc два раза.</p></div>
+  <div><h3 data-uz="Muhim ishdan oldin soʻraydi">Спрашивает перед важным</h3><p data-uz="Xabar yuborishdan oldin nima va kimga ketishini koʻrsatadi. Toʻlov va butunlay oʻchirishdan oldin doim soʻraydi.">Перед отправкой покажет, что и кому уйдёт. Перед оплатой и удалением навсегда спросит всегда.</p></div>
+  <div><h3 data-uz="Ruscha va oʻzbekcha">Русский и узбекский</h3><p data-uz="Oʻz Claude’ing bilan nutqni kompyuterning oʻzi taniydi, ovozing hech qayerga ketmaydi. OpenAI yoki Groq kaliti bilan ularning serverlari tinglaydi.">С твоим Claude речь распознаёт сам компьютер, и голос никуда не уходит. С ключом OpenAI или Groq слушают их серверы.</p></div>
+  <div><h3 data-uz="Oʻzi yangilanadi">Обновляется сам</h3><p data-uz="Yangi versiya jimgina yuklanadi. Tayyor boʻlsa aytadi, qayta ochsang boʻldi.">Новая версия тихо скачается. Когда будет готова, он скажет, останется открыть заново.</p></div>
+ </div>
+</section>
+
+<section class="in brain">
+ <div><h2 data-uz="Oʻz Claude’ing bilan ishlaydi">Работает с твоим Claude</h2>
+ <p class="lead" data-uz="PARVOZ uchun alohida obuna yoʻq. Birinchi ochilganda nima bilan oʻylashini tanlaysan.">Отдельной подписки на PARVOZ нет. При первом запуске выбираешь, чем он будет думать.</p>
+ <dl><dt data-uz="Claude obunasi">Подписка Claude</dt><dd data-uz="Pro yoki undan yuqori. Kirish brauzerda ochiladi, parolingni PARVOZ koʻrmaydi.">Pro или выше. Вход откроется в браузере, пароль PARVOZ не видит.</dd>
+ <dt data-uz="API kaliti">Ключ API</dt><dd data-uz="Claude yoki OpenAI. Har buyruq uchun toʻgʻridan-toʻgʻri ularga toʻlaysan.">Claude или OpenAI. За каждую команду платишь напрямую им.</dd>
+ <dt data-uz="Ulanmasdan">Без подключения</dt><dd data-uz="Bepul, lekin faqat oddiy ishlar: dastur, sayt, ovoz balandligi.">Бесплатно, но только простое: программы, сайты, громкость.</dd></dl></div>
+ <img src="img/setup.webp" width="876" height="650" loading="lazy" alt="Окно настройки PARVOZ: выбор между своим Claude, ключом API и работой без подключения">
+</section>
+
+<section id="files" class="in">
+ <h2 data-uz="PARVOZ’ni yuklab ol">Скачай PARVOZ</h2>
+ <p class="lead" id="ver"></p>
+ <div class="files">
+  <a data-f="PARVOZ-Windows.exe" data-os="win"><div><b>Windows</b><p>Windows 10, 11</p></div><span class="pill" data-uz="Yuklash">Скачать</span></a>
+  <a data-f="PARVOZ-Mac-Apple.dmg" data-os="mac"><div><b data-uz="Apple chipli Mac">Mac с чипом Apple</b><p data-uz="M1 va undan yangi, macOS 13+">M1 и новее, macOS 13+</p></div><span class="pill" data-uz="Yuklash">Скачать</span></a>
+  <a data-f="PARVOZ-Mac-Intel.dmg" data-os="mac"><div><b data-uz="Intel’li Mac">Mac с Intel</b><p data-uz="Qaysiligini Apple menyusi, «Об этом Mac» koʻrsatadi">Какой у тебя, видно в меню Apple, «Об этом Mac»</p></div><span class="pill" data-uz="Yuklash">Скачать</span></a>
+  <a data-f="PARVOZ-Linux.AppImage" data-os="lin"><div><b>Linux</b><p data-uz="64-bit, X11 seansi. Wayland’da ishlamaydi">64 бита, сеанс X11. В Wayland не работает</p></div><span class="pill" data-uz="Yuklash">Скачать</span></a>
+ </div>
+</section>
+
+<section id="install" class="in">
+ <h2 data-uz="Qanday oʻrnatiladi">Как установить</h2>
+ <p class="lead" data-uz="PARVOZ yangi dastur, shuning uchun kompyuter birinchi marta ogohlantiradi. Bu bir marta boʻladi.">PARVOZ новый, поэтому компьютер в первый раз предупредит. Это нужно пройти один раз.</p>
+ <div class="tabs" role="tablist"><button role="tab" data-t="win">Windows</button><button role="tab" data-t="mac">Mac</button><button role="tab" data-t="lin">Linux</button></div>
+ <ol data-p="win">
+  <li><b data-uz="Faylni yuklab ol">Скачай файл</b><p data-uz="Edge «kamdan-kam yuklanadi» desa: fayl yonidagi «…» → «Сохранить», keyin «Удалить» tugmasidagi kichik strelka → «Всё равно сохранить».">Edge пишет «скачивается редко»? Нажми «…» у файла → «Сохранить», затем маленькую стрелку на кнопке «Удалить» → «Всё равно сохранить».</p></li>
+  <li><b data-uz="Och va oʻrnat">Открой и установи</b><p data-uz="Koʻk oyna chiqsa: «Подробнее» → «Выполнить в любом случае». Keyin «Установить».">Если появится синее окно: «Подробнее» → «Выполнить в любом случае». Потом «Установить».</p></li>
+  <li><b data-uz="Sozla">Настрой</b><p data-uz="Oyna oʻzi ochiladi: Claude yoki kalitni ula, mikrofonni tekshir.">Окно откроется само: подключи Claude или ключ, проверь микрофон.</p></li>
+  <li><b><kbd>Ctrl</kbd> <span data-uz="ikki marta, va gapir">два раза, и говори</span></b><p data-uz="Masalan: «Открой YouTube и включи музыку».">Например: «Открой YouTube и включи музыку».</p></li>
+ </ol>
+ <ol data-p="mac" hidden>
+  <li><b data-uz="Applications papkasiga tort">Перетащи в Applications</b><p data-uz="Yuklangan faylni och va PARVOZ’ni yonidagi papkaga tort.">Открой скачанный файл и перенеси PARVOZ на папку рядом.</p></li>
+  <li><b data-uz="Birinchi ochish">Первый запуск</b><p data-uz="PARVOZ’ni och. Mac ogohlantirsa, «Готово» bos.">Открой PARVOZ. Когда Mac предупредит, нажми «Готово».</p></li>
+  <li><b data-uz="Ruxsat ber">Разреши открыть</b><p data-uz="«Системные настройки» → «Конфиденциальность и безопасность», pastda «Открыть всё равно». Mac paroli kerak boʻladi.">«Системные настройки» → «Конфиденциальность и безопасность», внизу «Открыть всё равно». Понадобится пароль от Mac.</p></li>
+  <li><b data-uz="Sozla">Настрой</b><p data-uz="Ochilgan oynada Claude yoki kalitni ula, «Доступ» qadamida sichqoncha, ekran va mikrofonga ruxsat ber.">В окне подключи Claude или ключ, а на шаге «Доступ» разреши мышь, экран и микрофон.</p></li>
+  <li><b><kbd>Control</kbd> <span data-uz="ikki marta, va gapir">два раза, и говори</span></b><p data-uz="Masalan: «Открой YouTube и включи музыку».">Например: «Открой YouTube и включи музыку».</p></li>
+ </ol>
+ <ol data-p="lin" hidden>
+  <li><b data-uz="Seansni tekshir">Проверь сеанс</b><p data-uz="Kirish ekranida «X11» yoki «Xorg» tanlangan boʻlsin. Mint, XFCE va MATE’da odatda shunday.">При входе в систему должен быть выбран «X11» или «Xorg». В Mint, XFCE и MATE обычно так и есть.</p></li>
+  <li><b data-uz="Ishga tushirishga ruxsat ber">Разреши запуск</b><p data-uz="Faylga oʻng tugma → «Свойства» → «Права» → «Разрешить выполнение как программы».">Правая кнопка по файлу → «Свойства» → «Права» → «Разрешить выполнение как программы».</p></li>
+  <li><b data-uz="Och va sozla">Открой и настрой</b><p data-uz="Sozlash oynasi oʻzi ochiladi. Claude yoki kalitni ula.">Окно настройки откроется само. Подключи Claude или ключ.</p></li>
+  <li><b><kbd>Ctrl</kbd> <span data-uz="ikki marta, va gapir">два раза, и говори</span></b><p data-uz="Masalan: «Открой YouTube и включи музыку».">Например: «Открой YouTube и включи музыку».</p></li>
+ </ol>
+</section>
+
+<section class="in">
+ <h2 data-uz="Bilib qoʻy">Что важно знать</h2>
+ <details><summary data-uz="Ekranimni kim koʻradi?">Кто видит мой экран?</summary><p data-uz="Faqat u ishlayotgan paytda ekran rasmlari sen ulagan Claude yoki OpenAI’ga ketadi. Boshlashdan oldin parol, bank va shaxsiy chatlarni yop.">Только во время работы снимки экрана уходят в тот сервис, который ты подключил: Claude или OpenAI. Закрой пароли, банк и личные чаты, прежде чем дать команду.</p></details>
+ <details><summary data-uz="Xato qilishi mumkinmi?">Он может ошибиться?</summary><p data-uz="Ha. Muhim ishni oʻzing tekshir: kimga yozdi, qaysi faylni yubordi. Toʻxtatish uchun Esc ni ikki marta bos.">Да. Важное проверяй сам: кому написал, какой файл отправил. Чтобы остановить, нажми Esc два раза.</p></details>
+ <details><summary data-uz="Qancha turadi?">Сколько это стоит?</summary><p data-uz="Yuklab olish bepul. Claude obunasi yoki API uchun toʻgʻridan-toʻgʻri Anthropic yoki OpenAI’ga toʻlaysan.">Скачать можно бесплатно. За подписку Claude или API ты платишь напрямую Anthropic или OpenAI.</p></details>
+ <details><summary data-uz="Birinchi marta nega sekin?">Почему в первый раз долго?</summary><p data-uz="Nutqni tanish uchun model bir marta yuklanadi: avval 0,5 GB, keyin fonda yana 1,6 GB.">Он один раз скачивает распознавание речи: сначала 0,5 ГБ, потом в фоне ещё 1,6 ГБ. Дальше слушает сразу.</p></details>
+ <details><summary data-uz="Ishlamasa nima qilay?">Что делать, если не работает?</summary><p><span data-uz="PARVOZ’ni yopib qayta och. Yordam bermasa, nima deganing va nima boʻlganini yoz:">Закрой PARVOZ и открой снова. Не помогло? Напиши, что сказал и что случилось:</span> <a href="https://github.com/farruuxz/parvoz-download/issues">GitHub Issues</a></p></details>
+</section>
+</main>
+<footer><div class="in"><p data-uz="PARVOZ’ni Farrux qilgan. Dastur oʻzgartirilmagan Claude Code’ni ishga tushiradi.">PARVOZ сделал Farrux. Программа запускает Claude Code без изменений.</p><p data-uz="Claude va OpenAI oʻz kompaniyalarining belgilari. PARVOZ ular bilan bogʻliq emas va ular tomonidan maʼqullanmagan.">Claude и OpenAI — знаки своих компаний. PARVOZ не связан с ними и не одобрен ими.</p></div></footer>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],BASE="https://github.com/farruuxz/parvoz-download/releases/latest/download/";
+$$("[data-uz]").forEach(e=>e.ru=e.innerHTML);
+const store={get(){try{return localStorage.lang}catch{}},set(v){try{localStorage.lang=v}catch{}}};
+let lang=store.get()||(/^uz/i.test(navigator.language)?"uz":"ru"),release=null;
+const T=(ru,uz)=>lang=="uz"?uz:ru;
+const ua=navigator.userAgent,phone=/Android|iPhone|iPad/i.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),os=phone?"":/Windows/.test(ua)?"win":/Mac/.test(ua)?"mac":/Linux|X11/.test(ua)?"lin":"";
+let file={win:"PARVOZ-Windows.exe",mac:"PARVOZ-Mac-Apple.dmg",lin:"PARVOZ-Linux.AppImage"}[os];
+const soon=()=>release===false||(release&&!release.assets.length),has=f=>!soon()&&(!release||release.assets.some(a=>a.name==f));
+function links(){
+ $$("[data-f]").forEach(a=>{const ok=has(a.dataset.f),p=a.querySelector(".pill");a.href=BASE+a.dataset.f;ok?a.removeAttribute("aria-disabled"):a.setAttribute("aria-disabled","true");p.textContent=ok?T("Скачать","Yuklash"):T("Скоро","Tez orada")});
+ const g=$("#get"),name={win:"Windows",mac:"Mac",lin:"Linux"}[os],ok=file&&has(file);
+ if(phone){g.textContent=T("Скопировать ссылку","Havolani nusxalash");g.href="#";$("#under").textContent=T("PARVOZ работает на компьютере. Открой эту страницу там.","PARVOZ kompyuterda ishlaydi. Bu sahifani oʻsha yerda och.")}
+ else{g.href=ok?BASE+file:"#files";g.textContent=!name?T("Скачать","Yuklab olish"):ok?T("Скачать для ","Yuklab olish: ")+name:T("Скоро для ","Tez orada: ")+name;ok||!name?g.removeAttribute("aria-disabled"):g.setAttribute("aria-disabled","true");
+  $("#under").innerHTML=(os=="mac"?T("Для чипа Apple. ","Apple chipi uchun. "):"")+`<a href="#files">${T("Другие компьютеры","Boshqa kompyuterlar")}</a>`}
+ const a=release&&release.assets.find(a=>a.name==(file||"PARVOZ-Windows.exe"));
+ $("#ver").textContent=soon()?T("Первая версия выйдет совсем скоро.","Birinchi versiya tez orada chiqadi."):a?T(`Версия ${release.tag_name.slice(1)}, около ${Math.round(a.size/1e6)} МБ.`,`${release.tag_name.slice(1)} versiya, taxminan ${Math.round(a.size/1e6)} MB.`):T("Выбери свой компьютер.","Kompyuteringni tanla.")}
+function say(l){lang=l;store.set(l);document.documentElement.lang=l;$$("[data-uz]").forEach(e=>e.innerHTML=l=="uz"?e.dataset.uz:e.ru);$$("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==l));links();chips()}
+$$("[data-l]").forEach(b=>b.onclick=()=>say(b.dataset.l));
+const tab=t=>{$$("[data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==t));$$("[data-p]").forEach(p=>p.hidden=p.dataset.p!=t)};
+$$("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(os||"win");
+$$("[data-f]").forEach(a=>a.addEventListener("click",()=>{tab(a.dataset.os);setTimeout(()=>$("#install").scrollIntoView(),600)}));
+$("#get").addEventListener("click",e=>{if(phone){e.preventDefault();const done=()=>e.target.textContent=T("Ссылка скопирована","Nusxalandi"),url=location.href.split("#")[0];navigator.clipboard?navigator.clipboard.writeText(url).then(done,()=>prompt("",url)):prompt("",url)}else if(file&&has(file)){tab(os);setTimeout(()=>$("#install").scrollIntoView(),600)}});
+fetch("https://api.github.com/repos/farruuxz/parvoz-download/releases/latest").then(r=>r.ok?r.json():r.status==404?false:null).then(r=>{release=r;links()}).catch(()=>{});
+navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then(v=>{if(os=="mac"&&v.architecture=="x86"){file="PARVOZ-Mac-Intel.dmg";links()}}).catch(()=>{});
+
+/* живой остров: те же состояния, что в программе */
+const MIC='<svg width="18" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>',
+OK='<svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#34C759"/><path d="M7 12.400l3.400 3.400L17 8.800" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+BARS='<div class="bars">'+[10,20,28,16,24,12].map((h,i)=>`<i style="height:${h}px;animation-delay:-${i*.17}s"></i>`).join("")+"</div>";
+const isle=$("#isle"),win=$("#win"),aim=$("#aim");let run=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),put=(w,h,html)=>{isle.style.width=w+"px";isle.style.height=h+"px";isle.innerHTML=html};
+const act=(text,share)=>{const old=isle.querySelector(".ring circle+circle");if(!old)put(310,52,`<div class="row"><span></span><svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="10" stroke-dashoffset="63"/></svg></div>`);isle.querySelector("span").textContent=text;requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=isle.querySelector(".ring circle+circle");if(c)c.style.strokeDashoffset=63*(1-share)}))};
+const point=(x,y)=>{aim.style.left=x;aim.style.top=y;aim.style.opacity=1};
+const frame=(addr,body)=>`<div class="bar"><u></u><u></u><u></u><div>${addr}</div></div><div class="body">${body}</div>`;
+async function write(el,text,me,ms=34){for(let i=1;i<=text.length;i++){if(me!=run)return;el.textContent=text.slice(0,i);await wait(ms)}}
+const colors=["#8FB2FF,#C9A3E6","#F5B8A6,#E68FA8","#8ED0C6,#7AA7E8","#F3CF8E,#EE9A86","#B6A6F0,#7FA0F0","#F0A9C8,#A58BE0"];
+const DEMOS=[
+ {ru:"Открой YouTube и включи музыку",uz:"YouTube’ni och va musiqa qoʻy",steps:[
+  [["Открываю YouTube","YouTube’ni ochyapman"],.35,()=>{win.innerHTML=frame("youtube.com",'<div class="vids">'+colors.map(c=>{const[a,b]=c.split(",");return`<div><span style="--a:${a};--b:${b}"></span><p></p><p></p></div>`}).join("")+'</div><div class="playing"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></div>');win.classList.remove("off")}],
+  [["Выбираю музыку","Musiqa tanlayapman"],.7,()=>point("50%","46%")],
+  [["Включаю","Qoʻyyapman"],1,()=>{win.querySelector(".playing").classList.add("on");aim.style.opacity=0}]],end:["Музыка играет","Musiqa ijro etilyapti"]},
+ {ru:"Запиши план на завтра",uz:"Ertangi rejani yozib qoʻy",steps:[
+  [["Открываю заметки","Qaydlarni ochyapman"],.3,()=>{win.innerHTML=frame(T("Заметки","Qaydlar"),'<div class="paper"><h4></h4><p></p><p></p><p></p></div>');win.classList.remove("off")}],
+  [["Печатаю","Yozyapman"],.8,async me=>{point("50%","38%");const p=win.querySelector(".paper");await write(p.children[0],T("План на завтра","Ertangi reja"),me,45);aim.style.opacity=0;for(const[i,t]of T(["9:00 зал","11:00 созвон с командой","15:00 отправить отчёт"],["9:00 sport zal","11:00 jamoa bilan qoʻngʻiroq","15:00 hisobotni yuborish"]).entries())await write(p.children[i+1],t,me,30)}],
+  [["Проверяю","Tekshiryapman"],1,()=>{}]],end:["Записал","Yozib qoʻydim"]},
+ {ru:"Напиши Али, что опоздаю на 10 минут",uz:"Aliga yoz, 10 daqiqa kechikaman",steps:[
+  [["Открываю чат с Али","Ali bilan chatni ochyapman"],.4,()=>{win.innerHTML=frame(T("Али","Ali"),`<div class="chat"><span>${T("Ты где? Мы уже тут","Qayerdasan? Biz keldik")}</span><span class="me"></span></div>`);win.classList.remove("off")}],
+  [["Пишу сообщение","Xabar yozyapman"],.8,async me=>{point("72%","58%");await write(win.querySelector(".me"),T("Опоздаю на 10 минут, начинайте без меня","10 daqiqa kechikaman, mensiz boshlayveringlar"),me)}]],end:["Отправлено","Yuborildi"]}];
+let chosen=0;
+async function play(i,loop){const me=++run,d=DEMOS[i];chosen=i;marks();const alive=()=>me==run;
+ win.classList.add("off");aim.style.opacity=0;put(112,36,MIC);await wait(900);if(!alive())return;
+ const room=Math.min(390,$("#stage").clientWidth-24);put(room,62,`<div class="row"><span></span>${BARS}</div>`);await wait(450);
+ const words=T(d.ru,d.uz).split(" ");for(let n=1;n<=words.length;n++){if(!alive())return;isle.querySelector("span").textContent=words.slice(0,n).join(" ");await wait(260)}
+ await wait(600);for(const[text,share,work]of d.steps){if(!alive())return;act(T(...text),share);await wait(450);if(!alive())return;await work(me);await wait(1250)}
+ if(!alive())return;aim.style.opacity=0;const end=T(...d.end);put(70+end.length*9,44,`<div class="mid">${OK}<b></b></div>`);isle.querySelector("b").textContent=end;await wait(2800);
+ if(alive()&&loop)play((i+1)%DEMOS.length,true)}
+const marks=()=>$$("[data-demo]").forEach((b,i)=>b.setAttribute("aria-pressed",i==chosen));
+function chips(){const black=$("#stage").classList.contains("black");$("#tries").innerHTML=DEMOS.map((d,i)=>`<button data-demo>${T("«"+d.ru+"»","«"+d.uz+"»")}</button>`).join("")+`<hr><button id="look">${black?T("Стеклянный остров","Shisha orol"):T("Чёрный остров","Qora orol")}</button>`;
+ $$("[data-demo]").forEach((b,i)=>b.onclick=()=>play(i,false));$("#look").onclick=()=>{$("#stage").classList.toggle("black");chips()};marks()}
+say(lang);play(0,!matchMedia("(prefers-reduced-motion:reduce)").matches);
+</script></body></html>

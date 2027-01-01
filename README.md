@@ -2,6 +2,8 @@
 
 Голосовой помощник, который сам работает на компьютере: видит экран, нажимает, печатает, ищет и отправляет. Ты говоришь, он делает.
 
+**Сайт со всеми инструкциями: [farruuxz.github.io/parvoz-download](https://farruuxz.github.io/parvoz-download/)**
+
 ## Скачать
 
 | Компьютер | Файл |
@@ -9,6 +11,7 @@
 | **Windows 10 или 11** | [PARVOZ-Windows.exe](https://github.com/farruuxz/parvoz-download/releases/latest/download/PARVOZ-Windows.exe) |
 | **Mac с чипом Apple** (M1 и новее) | [PARVOZ-Mac-Apple.dmg](https://github.com/farruuxz/parvoz-download/releases/latest/download/PARVOZ-Mac-Apple.dmg) |
 | **Mac с Intel** | [PARVOZ-Mac-Intel.dmg](https://github.com/farruuxz/parvoz-download/releases/latest/download/PARVOZ-Mac-Intel.dmg) |
+| **Linux**, 64 бита, сеанс X11 | [PARVOZ-Linux.AppImage](https://github.com/farruuxz/parvoz-download/releases/latest/download/PARVOZ-Linux.AppImage) |
 
 Не знаешь, какой у тебя Mac? Меню  → «Об этом Mac»: там написано «Чип Apple» или «Процессор Intel».
 
@@ -27,6 +30,16 @@
 2. Открой PARVOZ. Mac скажет, что не знает разработчика. Нажми «Готово».
 3. Открой **Системные настройки → Конфиденциальность и безопасность**, прокрути вниз, нажми **«Открыть всё равно»** и введи пароль от Mac. Это нужно один раз.
 4. В окне PARVOZ на шаге «Доступ» разреши мышь и клавиатуру, экран и микрофон.
+
+## Установка на Linux
+
+1. Нужен сеанс X11 (Xorg). В Wayland программы не видят экран, там PARVOZ не работает.
+2. Правая кнопка по файлу → «Свойства» → «Права» → «Разрешить выполнение как программы».
+3. Открой файл.
+
+## Обновления
+
+PARVOZ раз в день сам проверяет новую версию и тихо её качает, на острове крутится маленький кружок. Когда готово, он скажет: закрой и открой снова.
 
 ## Первая настройка
 
