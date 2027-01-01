@@ -164,30 +164,50 @@ footer{margin-top:clamp(80px,11vw,140px);background:var(--soft);color:var(--sub)
 </main>
 <footer><div class="in"><p data-uz="PARVOZ’ni Farrux qilgan. Dastur oʻzgartirilmagan Claude Code’ni ishga tushiradi.">PARVOZ сделал Farrux. Программа запускает Claude Code без изменений.</p><p data-uz="Claude va OpenAI oʻz kompaniyalarining belgilari. PARVOZ ular bilan bogʻliq emas va ular tomonidan maʼqullanmagan.">Claude и OpenAI — знаки своих компаний. PARVOZ не связан с ними и не одобрен ими.</p></div></footer>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],BASE="https://github.com/farruuxz/parvoz-download/releases/latest/download/";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 $$("[data-uz]").forEach(e=>e.ru=e.innerHTML);
 const store={get(){try{return localStorage.lang}catch{}},set(v){try{localStorage.lang=v}catch{}}};
 let lang=store.get()||(/^uz/i.test(navigator.language)?"uz":"ru"),release=null;
 const T=(ru,uz)=>lang=="uz"?uz:ru;
 const ua=navigator.userAgent,phone=/Android|iPhone|iPad/i.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),os=phone?"":/Windows/.test(ua)?"win":/Mac/.test(ua)?"mac":/Linux|X11/.test(ua)?"lin":"";
 let file={win:"PARVOZ-Windows.exe",mac:"PARVOZ-Mac-Apple.dmg",lin:"PARVOZ-Linux.AppImage"}[os];
-const soon=()=>release===false,has=f=>!soon()&&(!release||f in release.files);
+const soon=()=>release===false,has=f=>!!release&&f in release.files;
 function links(){
- $$("[data-f]").forEach(a=>{const ok=has(a.dataset.f),p=a.querySelector(".pill");a.href=BASE+a.dataset.f;ok?a.removeAttribute("aria-disabled"):a.setAttribute("aria-disabled","true");p.textContent=ok?T("Скачать","Yuklash"):T("Скоро","Tez orada")});
+ if(loading)return;
+ $$("[data-f]").forEach(a=>{const ok=has(a.dataset.f),p=a.querySelector(".pill");a.href="#install";ok?a.removeAttribute("aria-disabled"):a.setAttribute("aria-disabled","true");p.textContent=ok?T("Скачать","Yuklash"):release===null?"…":T("Скоро","Tez orada")});
  const g=$("#get"),name={win:"Windows",mac:"Mac",lin:"Linux"}[os],ok=file&&has(file);
  if(phone){g.textContent=T("Скопировать ссылку","Havolani nusxalash");g.href="#";$("#under").textContent=T("PARVOZ работает на компьютере. Открой эту страницу там.","PARVOZ kompyuterda ishlaydi. Bu sahifani oʻsha yerda och.")}
- else{g.href=ok?BASE+file:"#files";g.textContent=!name?T("Скачать","Yuklab olish"):ok?T("Скачать для ","Yuklab olish: ")+name:T("Скоро для ","Tez orada: ")+name;ok||!name?g.removeAttribute("aria-disabled"):g.setAttribute("aria-disabled","true");
+ else{g.href=ok?"#install":"#files";g.textContent=!name?T("Скачать","Yuklab olish"):ok?T("Скачать для ","Yuklab olish: ")+name:(release===null?"":T("Скоро для ","Tez orada: "))+name;ok||!name?g.removeAttribute("aria-disabled"):g.setAttribute("aria-disabled","true");
   $("#under").innerHTML=(os=="mac"?T("Для чипа Apple. ","Apple chipi uchun. "):"")+`<a href="#files">${T("Другие компьютеры","Boshqa kompyuterlar")}</a>`}
  const a=release&&release.files[file||"PARVOZ-Windows.exe"];
- $("#ver").textContent=soon()?T("Первая версия выйдет совсем скоро.","Birinchi versiya tez orada chiqadi."):a?T(`Версия ${release.version}, около ${Math.round(a.size/1e6)} МБ.`,`${release.version} versiya, taxminan ${Math.round(a.size/1e6)} MB.`):T("Выбери свой компьютер.","Kompyuteringni tanla.")}
+ $("#ver").textContent=release===null?"":soon()?T("Первая версия выйдет совсем скоро.","Birinchi versiya tez orada chiqadi."):a?T(`Версия ${release.version}, около ${Math.round(a.size/1e6)} МБ.`,`${release.version} versiya, taxminan ${Math.round(a.size/1e6)} MB.`):T("Выбери свой компьютер.","Kompyuteringni tanla.")}
 function say(l){lang=l;store.set(l);document.documentElement.lang=l;$$("[data-uz]").forEach(e=>e.innerHTML=l=="uz"?e.dataset.uz:e.ru);$$("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==l));links();chips()}
 $$("[data-l]").forEach(b=>b.onclick=()=>say(b.dataset.l));
 const tab=t=>{$$("[data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==t));$$("[data-p]").forEach(p=>p.hidden=p.dataset.p!=t)};
 $$("[data-t]").forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(os||"win");
-$$("[data-f]").forEach(a=>a.addEventListener("click",()=>{tab(a.dataset.os);setTimeout(()=>$("#install").scrollIntoView(),600)}));
-$("#get").addEventListener("click",e=>{if(phone){e.preventDefault();const done=()=>e.target.textContent=T("Ссылка скопирована","Nusxalandi"),url=location.href.split("#")[0];navigator.clipboard?navigator.clipboard.writeText(url).then(done,()=>prompt("",url)):prompt("",url)}else if(file&&has(file)){tab(os);setTimeout(()=>$("#install").scrollIntoView(),600)}});
+/* Файл лежит на этом же сайте частями: качаем их подряд, сверяем и отдаём человеку одним файлом */
+let loading=false;
+addEventListener("beforeunload",e=>{if(loading)e.preventDefault()});
+async function load(name,label){
+ const f=release&&release.files[name];if(loading||!f)return;loading=true;
+ const was=label.textContent,show=t=>{label.textContent=t};label.style.minWidth=label.offsetWidth+"px";label.style.fontVariantNumeric="tabular-nums";show(T("Скачиваю 0%","Yuklanmoqda 0%"));
+ try{
+  const bits=[];let done=0;
+  for(const url of f.parts)for(let attempt=0;;attempt++){const at=bits.length,before=done;
+   try{const r=await fetch(url);if(!r.ok)throw Error(r.status);const reader=r.body.getReader();
+    for(let x;!(x=await reader.read()).done;){bits.push(x.value);done+=x.value.length;const p=Math.min(99,Math.floor(done/f.size*100));show(T(`Скачиваю ${p}%`,`Yuklanmoqda ${p}%`))}break}
+   catch(e){bits.length=at;done=before;if(attempt==4)throw e;await wait(1500*(attempt+1))}}
+  const blob=new Blob(bits,{type:"application/octet-stream"});bits.length=0;
+  const sum=[...new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer()))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(sum!=f.sha256)throw Error("sum");
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  show(T("Готово, файл в загрузках","Tayyor, fayl yuklamalarda"))
+ }catch(e){show(T("Не скачалось. Ещё раз","Yuklanmadi. Qayta bos"))}
+ loading=false;setTimeout(()=>{if(!loading){show(was);links()}},8000)}
+$$("[data-f]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();tab(a.dataset.os);load(a.dataset.f,a.querySelector(".pill"))}));
+$("#get").addEventListener("click",e=>{if(phone){e.preventDefault();const done=()=>e.target.textContent=T("Ссылка скопирована","Nusxalandi"),url=location.href.split("#")[0];navigator.clipboard?navigator.clipboard.writeText(url).then(done,()=>prompt("",url)):prompt("",url)}else if(file&&has(file)){e.preventDefault();tab(os);load(file,e.target)}});
 const ask=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject());
-ask("latest.json").then(r=>r.version?r:ask("https://raw.githubusercontent.com/farruuxz/parvoz-download/main/latest.json").catch(()=>r)).then(r=>{release=r.version?r:false;links()}).catch(()=>{});
+ask("latest.json").then(r=>r.version?r:ask("https://raw.githubusercontent.com/farruuxz/parvoz-download/main/latest.json").catch(()=>r)).then(r=>{release=r.version?r:false;links()}).catch(()=>{release=false;links()});
 navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then(v=>{if(os=="mac"&&v.architecture=="x86"){file="PARVOZ-Mac-Intel.dmg";links()}}).catch(()=>{});
 
 /* живой остров: те же состояния, что в программе */

@@ -6,12 +6,7 @@
 
 ## Скачать
 
-| Компьютер | Файл |
-|---|---|
-| **Windows 10 или 11** | [PARVOZ-Windows.exe](https://github.com/farruuxz/parvoz-download/releases/latest/download/PARVOZ-Windows.exe) |
-| **Mac с чипом Apple** (M1 и новее) | [PARVOZ-Mac-Apple.dmg](https://github.com/farruuxz/parvoz-download/releases/latest/download/PARVOZ-Mac-Apple.dmg) |
-| **Mac с Intel** | [PARVOZ-Mac-Intel.dmg](https://github.com/farruuxz/parvoz-download/releases/latest/download/PARVOZ-Mac-Intel.dmg) |
-| **Linux**, 64 бита, сеанс X11 | [PARVOZ-Linux.AppImage](https://github.com/farruuxz/parvoz-download/releases/latest/download/PARVOZ-Linux.AppImage) |
+Открой [страницу PARVOZ](https://farruuxz.github.io/parvoz-download/) и нажми кнопку. Сайт сам поймёт, какой у тебя компьютер: Windows, Mac или Linux.
 
 Не знаешь, какой у тебя Mac? Меню  → «Об этом Mac»: там написано «Чип Apple» или «Процессор Intel».
 
