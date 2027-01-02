@@ -1,42 +1,37 @@
 {
- "version": "1.1.2",
+ "version": "1.2.0",
  "files": {
   "PARVOZ-Windows.exe": {
-   "size": 120035923,
-   "sha256": "d4af63e5758fd62988a75939da6f211d0a50d39928ad24d601b2167e752d96e9",
+   "size": 69967069,
+   "sha256": "3405733f7f2ec23b8171a0be5a5a3ccf0c96390c9e0766726a3b9b66edbfed14",
    "parts": [
-    "files/1.1.2/PARVOZ-Windows.exe.1",
-    "files/1.1.2/PARVOZ-Windows.exe.2",
-    "files/1.1.2/PARVOZ-Windows.exe.3"
+    "files/1.2.0/PARVOZ-Windows.exe.1",
+    "files/1.2.0/PARVOZ-Windows.exe.2"
    ]
   },
   "PARVOZ-Mac-Apple.dmg": {
-   "size": 111724527,
-   "sha256": "b862803f238c3ea912f12617cee80b53370563a100ad568be9b14f19ee99a85d",
+   "size": 85687836,
+   "sha256": "37f6a057625b988133a8301138e5ea8a6f921cd60c03df813b95bad78d9331a4",
    "parts": [
-    "files/1.1.2/PARVOZ-Mac-Apple.dmg.1",
-    "files/1.1.2/PARVOZ-Mac-Apple.dmg.2",
-    "files/1.1.2/PARVOZ-Mac-Apple.dmg.3"
+    "files/1.2.0/PARVOZ-Mac-Apple.dmg.1",
+    "files/1.2.0/PARVOZ-Mac-Apple.dmg.2"
    ]
   },
   "PARVOZ-Mac-Intel.dmg": {
-   "size": 142683646,
-   "sha256": "812ccde1f32d117e01a4018db38cf89aa70cc33e407da820795c1afed06e94f2",
+   "size": 85822511,
+   "sha256": "f18bf471b233d7c88f7ff71630f8d1fb0f692dd21bed36256cc8ccc63aa8c121",
    "parts": [
-    "files/1.1.2/PARVOZ-Mac-Intel.dmg.1",
-    "files/1.1.2/PARVOZ-Mac-Intel.dmg.2",
-    "files/1.1.2/PARVOZ-Mac-Intel.dmg.3",
-    "files/1.1.2/PARVOZ-Mac-Intel.dmg.4"
+    "files/1.2.0/PARVOZ-Mac-Intel.dmg.1",
+    "files/1.2.0/PARVOZ-Mac-Intel.dmg.2"
    ]
   },
   "PARVOZ-Linux.AppImage": {
-   "size": 175204856,
-   "sha256": "f70a77182ca8c82a007f8170e6a1514dfe819ed4b4a83f60b402aa3aff6159ac",
+   "size": 109521400,
+   "sha256": "f5a990346b70fefe59550ac42d0b500e30fcfe05acc126c72f5935b7c73c8200",
    "parts": [
-    "files/1.1.2/PARVOZ-Linux.AppImage.1",
-    "files/1.1.2/PARVOZ-Linux.AppImage.2",
-    "files/1.1.2/PARVOZ-Linux.AppImage.3",
-    "files/1.1.2/PARVOZ-Linux.AppImage.4"
+    "files/1.2.0/PARVOZ-Linux.AppImage.1",
+    "files/1.2.0/PARVOZ-Linux.AppImage.2",
+    "files/1.2.0/PARVOZ-Linux.AppImage.3"
    ]
   }
  }
