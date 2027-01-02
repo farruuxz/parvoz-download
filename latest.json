@@ -1,37 +1,37 @@
 {
- "version": "1.2.1",
+ "version": "1.2.2",
  "files": {
   "PARVOZ-Windows.exe": {
-   "size": 69974361,
-   "sha256": "2ef357f2a2bf2f1a39571550cd814aef517521d0cbb2a2711a67cb3013980e9f",
+   "size": 69984563,
+   "sha256": "f9142a1d8a88275a88b9ed1254d315204a8ab236966aa0de491b950096d36085",
    "parts": [
-    "files/1.2.1/PARVOZ-Windows.exe.1",
-    "files/1.2.1/PARVOZ-Windows.exe.2"
+    "files/1.2.2/PARVOZ-Windows.exe.1",
+    "files/1.2.2/PARVOZ-Windows.exe.2"
    ]
   },
   "PARVOZ-Mac-Apple.dmg": {
-   "size": 86087910,
-   "sha256": "d31db95c88983a57edac26ea9ca9dc2d8b4aab3a0bc04889701fe3df5900145d",
+   "size": 85723874,
+   "sha256": "885672cd72b5611657c48e220b594695c1b016ff56d419430db7a40bae572fd2",
    "parts": [
-    "files/1.2.1/PARVOZ-Mac-Apple.dmg.1",
-    "files/1.2.1/PARVOZ-Mac-Apple.dmg.2"
+    "files/1.2.2/PARVOZ-Mac-Apple.dmg.1",
+    "files/1.2.2/PARVOZ-Mac-Apple.dmg.2"
    ]
   },
   "PARVOZ-Mac-Intel.dmg": {
-   "size": 86290064,
-   "sha256": "2ad6a69a541f0c6fc3aaaf5ab8f907c725205ea11cfb52b58d589f9f506e75ff",
+   "size": 85885177,
+   "sha256": "a8ab1f1a88f31f8bb86a92a65adf85f02e96b3f8a4f31bc685b038c0374bc316",
    "parts": [
-    "files/1.2.1/PARVOZ-Mac-Intel.dmg.1",
-    "files/1.2.1/PARVOZ-Mac-Intel.dmg.2"
+    "files/1.2.2/PARVOZ-Mac-Intel.dmg.1",
+    "files/1.2.2/PARVOZ-Mac-Intel.dmg.2"
    ]
   },
   "PARVOZ-Linux.AppImage": {
-   "size": 109599224,
-   "sha256": "21b5ddfcf4564e57188a33da695e012b639e077227c309e6c571a58efd1736e5",
+   "size": 109672952,
+   "sha256": "7c6122659cb5b8d02cf72c1081d1da45fee133573c333d0ff08f7e080a93a6e5",
    "parts": [
-    "files/1.2.1/PARVOZ-Linux.AppImage.1",
-    "files/1.2.1/PARVOZ-Linux.AppImage.2",
-    "files/1.2.1/PARVOZ-Linux.AppImage.3"
+    "files/1.2.2/PARVOZ-Linux.AppImage.1",
+    "files/1.2.2/PARVOZ-Linux.AppImage.2",
+    "files/1.2.2/PARVOZ-Linux.AppImage.3"
    ]
   }
  }
